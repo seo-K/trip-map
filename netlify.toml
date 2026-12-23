@@ -1,9 +1,3 @@
 [build]
-  command = "sh scripts/build-site.sh"
-  publish = "site"
-
-[build.environment]
-  NODE_VERSION = "22"
-
-[functions]
-  directory = "jjeorimap/netlify/functions"
+  command = "sh scripts/build-config.sh"
+  publish = "."
