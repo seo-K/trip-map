@@ -2,3 +2,8 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+[build.environment]
+  # AMAP_KEY는 고덕지도를 띄우는 브라우저에 공개되는 값이라 비밀 값 검사에서 제외합니다.
+  # AMAP_SECURITY_CODE는 제외하지 않습니다. 결과물에 섞이면 빌드가 실패해야 합니다.
+  SECRETS_SCAN_OMIT_KEYS = "AMAP_KEY"

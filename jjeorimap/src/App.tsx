@@ -1,12 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CategoryFilter, type CategoryValue } from './components/CategoryFilter';
 import { OfflineStatus } from './components/OfflineStatus';
 import { PlaceDetail } from './components/PlaceDetail';
 import { PlaceList } from './components/PlaceList';
+import { PlaceMap } from './components/PlaceMap';
 import { shanghai as city } from './data/shanghai';
 import { useHashPlaceId } from './hooks/useHashPlaceId';
-
-const PlaceMap = lazy(() => import('./components/PlaceMap'));
 
 const numberedPlaces = city.places.map((place, index) => ({ place, number: index + 1 }));
 
@@ -36,9 +35,7 @@ export function App() {
       </header>
 
       <section className="place-map" aria-label={`${city.name} 지도`}>
-        <Suspense fallback={<p className="place-map__status">지도를 불러오는 중입니다.</p>}>
-          <PlaceMap items={mapItems} selectedId={selected?.id ?? null} />
-        </Suspense>
+        <PlaceMap items={mapItems} selectedId={selected?.id ?? null} />
       </section>
 
       <main className="app__panel">

@@ -41,3 +41,8 @@ export interface City {
   nameZh: string;
   places: Place[];
 }
+
+export interface NumberedPlace {
+  place: Place;
+  number: number;
+}

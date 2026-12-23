@@ -6,11 +6,13 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "vite-plugin-pwa/vanillajs"]
+    "types": ["vite/client", "node", "vite-plugin-pwa/vanillajs"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "netlify", "vite.config.ts"]
 }

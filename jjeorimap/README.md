@@ -22,6 +22,7 @@ src/
 ├─ hooks/             지도, 복사, 오프라인 상태, 주소(#) 처리
 ├─ components/        화면 조각 (BEM)
 └─ styles/main.scss
+netlify/functions/    고덕 보안 키 프록시
 public/map/           오프라인 지도, 글꼴, 아이콘
 ```
 
@@ -44,7 +45,18 @@ review: {
 
 ## 배포
 
-Netlify에서 같은 저장소로 사이트를 새로 만들고 Base directory를 `jjeorimap`으로 지정합니다. 환경 변수와 고덕 API 키는 필요 없습니다.
+Netlify에서 같은 저장소로 사이트를 새로 만들고 Base directory를 `jjeorimap`으로 지정합니다.
+
+고덕지도를 쓰려면 환경 변수 두 개를 넣고 다시 배포합니다. 값은 저장소에 적지 않습니다.
+
+| 이름 | 값 | Contains secret values |
+|---|---|---|
+| `AMAP_KEY` | API 키 | 선택하지 않음 (브라우저에 공개되는 값) |
+| `AMAP_SECURITY_CODE` | 보안 키 | 선택. 범위에 Functions 포함 |
+
+- 온라인이면 고덕지도를, 키가 없거나 연결에 실패하면 오프라인 지도를 보여 줍니다. 지도 오른쪽 아래 버튼으로 직접 바꿀 수도 있습니다.
+- 보안 키는 `netlify/functions/amap-service.mts`가 서버에서 붙이므로 브라우저에 내려가지 않습니다.
+- 고덕 콘솔에서 키에 도메인 제한을 걸었다면 새 사이트 주소를 추가해야 합니다.
 
 ## 지도 데이터
 

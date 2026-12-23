@@ -1,6 +1,6 @@
 import { CATEGORY_LABEL, VERDICT_LABEL } from '../data/labels';
-import type { NumberedPlace } from '../hooks/usePlaceMap';
 import { placeHref } from '../lib/route';
+import type { NumberedPlace } from '../types/place';
 
 export function PlaceList({ items }: { items: NumberedPlace[] }) {
   return (

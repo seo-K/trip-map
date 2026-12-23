@@ -1,24 +1,47 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { useRef } from 'react';
-import { usePlaceMap, type NumberedPlace } from '../hooks/usePlaceMap';
+import { lazy, Suspense } from 'react';
+import { useMapProvider } from '../hooks/useMapProvider';
+import type { NumberedPlace } from '../types/place';
+import { AmapMap } from './AmapMap';
+
+const OfflineMap = lazy(() => import('./OfflineMap'));
+
+const SWITCH_LABEL = {
+  loading: '고덕지도 불러오는 중',
+  ready: '오프라인 지도로 보기',
+  off: '고덕지도로 보기',
+} as const;
 
 interface PlaceMapProps {
   items: NumberedPlace[];
   selectedId: string | null;
 }
 
-export default function PlaceMap({ items, selectedId }: PlaceMapProps) {
-  const container = useRef<HTMLDivElement>(null);
-  const state = usePlaceMap(container, items, selectedId);
+export function PlaceMap({ items, selectedId }: PlaceMapProps) {
+  const { canUseAmap, mountAmap, showAmap, phase, onReady, onFail, toggle } = useMapProvider();
 
   return (
     <>
-      <div className="place-map__canvas" ref={container} />
-      {state === 'loading' && <p className="place-map__status">지도를 불러오는 중입니다.</p>}
-      {state === 'failed' && (
-        <p className="place-map__status" role="alert">
-          지도를 불러오지 못했습니다. 목록과 중국어 주소는 그대로 쓸 수 있습니다.
-        </p>
+      {!showAmap && (
+        <div className="place-map__layer">
+          <Suspense fallback={<p className="place-map__status">지도를 불러오는 중입니다.</p>}>
+            <OfflineMap items={items} selectedId={selectedId} />
+          </Suspense>
+        </div>
+      )}
+      {mountAmap && (
+        <div className={`place-map__layer${showAmap ? '' : ' place-map__layer--pending'}`}>
+          <AmapMap items={items} selectedId={selectedId} onReady={onReady} onFail={onFail} />
+        </div>
+      )}
+      {canUseAmap && (
+        <button
+          className="place-map__switch"
+          type="button"
+          disabled={phase === 'loading'}
+          onClick={toggle}
+        >
+          {SWITCH_LABEL[phase]}
+        </button>
       )}
     </>
   );

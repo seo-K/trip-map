@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // 보안 키(AMAP_SECURITY_CODE)는 브라우저 코드에 넣지 않습니다. Netlify 함수에서만 읽습니다.
+  define: { __AMAP_KEY__: JSON.stringify(process.env.AMAP_KEY?.trim() ?? '') },
   worker: { format: 'es' },
   plugins: [
     react(),

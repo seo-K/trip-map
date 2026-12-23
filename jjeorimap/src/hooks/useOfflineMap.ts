@@ -9,26 +9,12 @@ import {
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { toMapCoord } from '../lib/coords';
 import { createMapStyle, loadMapArchive } from '../lib/mapStyle';
-import { placeHref } from '../lib/route';
-import type { Place } from '../types/place';
+import { createPin, highlightPin, overviewItems } from '../lib/mapPins';
+import type { NumberedPlace } from '../types/place';
 
 export type MapState = 'loading' | 'ready' | 'failed';
 
-export interface NumberedPlace {
-  place: Place;
-  number: number;
-}
-
-function createPin({ place, number }: NumberedPlace): HTMLAnchorElement {
-  const pin = document.createElement('a');
-  pin.className = 'map-pin';
-  pin.href = placeHref(place.id);
-  pin.textContent = String(number);
-  pin.setAttribute('aria-label', `${number}번 ${place.name}`);
-  return pin;
-}
-
-export function usePlaceMap(
+export function useOfflineMap(
   container: RefObject<HTMLDivElement | null>,
   items: NumberedPlace[],
   selectedId: string | null,
@@ -100,20 +86,14 @@ export function usePlaceMap(
     const map = mapRef.current;
     if (state !== 'ready' || !map) return;
 
-    pins.current.forEach((pin, id) => {
-      pin.classList.toggle('map-pin--active', id === selectedId);
-      if (id === selectedId) pin.setAttribute('aria-current', 'true');
-      else pin.removeAttribute('aria-current');
-    });
+    highlightPin(pins.current, selectedId);
 
     const selected = items.find(({ place }) => place.id === selectedId);
     if (selected) {
       map.jumpTo({ center: toMapCoord(selected.place.coord), zoom: 14.5 });
       return;
     }
-    // 근교까지 한 화면에 넣으면 시내 핀이 겹치므로, 시내 장소가 있으면 시내에 맞춥니다.
-    const downtown = items.filter(({ place }) => place.category !== 'suburb');
-    const targets = downtown.length > 0 ? downtown : items;
+    const targets = overviewItems(items);
     if (targets.length === 0) return;
     const bounds = new LngLatBounds();
     targets.forEach(({ place }) => bounds.extend(toMapCoord(place.coord)));

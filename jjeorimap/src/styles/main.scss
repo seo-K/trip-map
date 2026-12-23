@@ -127,6 +127,30 @@ ul {
     height: 100%;
   }
 
+  &__layer {
+    position: absolute;
+    inset: 0;
+
+    // 고덕지도가 다 그려질 때까지 뒤에서 준비하고 오프라인 지도를 보여 줍니다.
+    &--pending {
+      visibility: hidden;
+    }
+  }
+
+  &__switch {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-sign);
+    font: 700 0.875rem/1.4 var(--font-ko);
+    cursor: pointer;
+  }
+
   &__status {
     position: absolute;
     inset: 0;
