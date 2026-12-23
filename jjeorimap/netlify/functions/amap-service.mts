@@ -12,7 +12,8 @@ function upstreamFor(path: string): string {
 /** 보안 키를 브라우저에 내려보내지 않고 서버에서 붙여 고덕으로 전달합니다. */
 export default async function amapService(request: Request): Promise<Response> {
   const key = process.env.AMAP_KEY;
-  const securityCode = process.env.AMAP_SECURITY_CODE;
+  // 칭다오 사이트 설정과 같이 securityJsCode라는 이름도 허용합니다.
+  const securityCode = process.env.AMAP_SECURITY_CODE || process.env.securityJsCode;
   if (!key || !securityCode) return new Response('AMap keys are not configured', { status: 503 });
 
   const { pathname, searchParams } = new URL(request.url);

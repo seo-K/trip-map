@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import amapService from './amap-service.mts';
+import amapService from '../netlify/functions/amap-service.mts';
 
 const call = (path: string) => amapService(new Request(`https://example.com/_AMapService${path}`));
 

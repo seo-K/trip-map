@@ -2,7 +2,11 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// 다른 사이트의 하위 경로에 배포할 때 SITE_BASE로 경로를 지정합니다. 예: /jjeorimap/
+const base = process.env.SITE_BASE ?? '/';
+
 export default defineConfig({
+  base,
   // 보안 키(AMAP_SECURITY_CODE)는 브라우저 코드에 넣지 않습니다. Netlify 함수에서만 읽습니다.
   define: { __AMAP_KEY__: JSON.stringify(process.env.AMAP_KEY?.trim() ?? '') },
   worker: { format: 'es' },
@@ -16,7 +20,7 @@ export default defineConfig({
         description: '인터넷이 끊겨도 열리는 상하이 여행 지도',
         lang: 'ko',
         display: 'standalone',
-        start_url: '/',
+        start_url: base,
         background_color: '#f3f5f4',
         theme_color: '#12406b',
         icons: [

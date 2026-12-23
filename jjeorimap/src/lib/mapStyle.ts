@@ -4,7 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { FileSource, PMTiles, Protocol } from 'pmtiles';
 
 const ARCHIVE = 'shanghai.pmtiles';
-const asset = (path: string) => new URL(`/map/${path}`, window.location.origin).href;
+const asset = (path: string) => new URL(`${import.meta.env.BASE_URL}map/${path}`, window.location.origin).href;
 
 let archive: Promise<void> | null = null;
 
