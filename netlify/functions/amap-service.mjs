@@ -22,6 +22,20 @@ function contentTypeFor(response, callback) {
   return response.headers.get('content-type') ?? 'application/octet-stream';
 }
 
+const ATTEMPT_LIMIT = 3;
+const ATTEMPT_TIMEOUT_MS = 3000;
+
+/** 고덕 연결이 가끔 응답 없이 멈춰, 짧게 끊고 다시 요청합니다. 함수 제한 시간 10초 안에 끝나야 합니다. */
+async function fetchWithRetry(url, options) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await fetch(url, { ...options, signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS) });
+    } catch (error) {
+      if (attempt >= ATTEMPT_LIMIT) throw error;
+    }
+  }
+}
+
 /** 보안 키를 브라우저에 내려보내지 않고 서버에서 붙여 고덕으로 전달합니다. */
 export default async function amapService(request) {
   const key = process.env.AMAP_KEY;
@@ -46,10 +60,7 @@ export default async function amapService(request) {
   try {
     // 고덕은 Referer로 키에 허용된 도메인인지 확인합니다.
     const referer = request.headers.get('referer');
-    const upstream = await fetch(target, {
-      headers: referer ? { referer } : {},
-      signal: AbortSignal.timeout(8000),
-    });
+    const upstream = await fetchWithRetry(target, { headers: referer ? { referer } : {} });
     const contentType = contentTypeFor(upstream, callback);
     return new Response(await withoutSecret(upstream, contentType, securityCode), {
       status: upstream.status,
