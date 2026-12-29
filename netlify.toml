@@ -1,3 +1,12 @@
 [build]
   command = "sh scripts/build-config.sh"
   publish = "."
+
+[build.environment]
+  # AMAP_KEY는 브라우저에서 쓰는 공개 값이라 비밀 값 검사에서 제외한다.
+  # 보안 키는 제외하지 않는다. 결과물에 섞이면 빌드가 실패해야 한다.
+  SECRETS_SCAN_OMIT_KEYS = "AMAP_KEY"
+
+# 고덕 보안 키를 서버에서 붙이는 프록시
+[functions]
+  directory = "netlify/functions"
