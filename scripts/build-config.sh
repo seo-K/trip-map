@@ -12,12 +12,16 @@ if [ -z "${AMAP_KEY:-}" ] || [ -z "${AMAP_SECURITY_CODE:-}" ]; then
   exit 1
 fi
 
+# 이 파일은 누구나 열 수 있으므로 보안 키를 쓰지 않는다.
+# 보안 키는 netlify/functions/amap-service.mjs가 서버에서 붙인다.
 cat > amap.config.js <<EOF
-window.AMAP_CONFIG = {
-  key: '${AMAP_KEY}',
-  securityJsCode: '${AMAP_SECURITY_CODE}'
-};
-window._AMapSecurityConfig = { securityJsCode: window.AMAP_CONFIG.securityJsCode };
+window.AMAP_CONFIG = { key: '${AMAP_KEY}' };
+window._AMapSecurityConfig = { serviceHost: window.location.origin + '/_AMapService' };
 EOF
+
+if grep -qF "$AMAP_SECURITY_CODE" amap.config.js; then
+  echo "amap.config.js must not contain AMAP_SECURITY_CODE."
+  exit 1
+fi
 
 echo "Generated amap.config.js"
