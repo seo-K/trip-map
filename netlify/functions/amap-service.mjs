@@ -8,9 +8,18 @@ function upstreamFor(path) {
 }
 
 /** 고덕 오류 응답에는 요청에 쓴 보안 키가 들어올 수 있어 지웁니다. */
-async function withoutSecret(response, secret) {
-  const isText = /json|text|javascript/.test(response.headers.get('content-type') ?? '');
+async function withoutSecret(response, contentType, secret) {
+  const isText = /json|text|javascript/.test(contentType);
   return isText ? (await response.text()).replaceAll(secret, '') : response.body;
+}
+
+/**
+ * callback이 있는 응답은 브라우저가 스크립트로 실행합니다(JSONP).
+ * Netlify가 nosniff를 붙이므로 스크립트 형식으로 알리지 않으면 실행이 막힙니다.
+ */
+function contentTypeFor(response, callback) {
+  if (callback !== null) return 'text/javascript; charset=utf-8';
+  return response.headers.get('content-type') ?? 'application/octet-stream';
 }
 
 /** 보안 키를 브라우저에 내려보내지 않고 서버에서 붙여 고덕으로 전달합니다. */
@@ -25,6 +34,9 @@ export default async function amapService(request) {
   const requestKey = searchParams.get('key');
   if (requestKey !== null && requestKey !== key) return new Response('Forbidden', { status: 403 });
 
+  const callback = searchParams.get('callback');
+  if (callback !== null && !/^[\w$.]+$/.test(callback)) return new Response('Bad Request', { status: 400 });
+
   const path = pathname.slice(PREFIX.length);
   const target = new URL(upstreamFor(path));
   target.pathname = path;
@@ -38,10 +50,11 @@ export default async function amapService(request) {
       headers: referer ? { referer } : {},
       signal: AbortSignal.timeout(8000),
     });
-    return new Response(await withoutSecret(upstream, securityCode), {
+    const contentType = contentTypeFor(upstream, callback);
+    return new Response(await withoutSecret(upstream, contentType, securityCode), {
       status: upstream.status,
       headers: {
-        'content-type': upstream.headers.get('content-type') ?? 'application/octet-stream',
+        'content-type': contentType,
         'cache-control': 'no-store',
       },
     });
